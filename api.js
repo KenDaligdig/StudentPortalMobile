@@ -15,7 +15,15 @@ export async function api(path, method = 'GET', body) {
     },
     body: body && JSON.stringify(body),
   });
-  const data = await res.json();
+  const text = await res.text();
+  let data = {};
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = { message: text };
+    }
+  }
   if (res.status === 401 && token) onExpired();
   if (!res.ok) throw new Error(data.message || 'Something went wrong.');
   return data;
